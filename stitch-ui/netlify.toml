@@ -3,6 +3,14 @@
   publish = "dist"
   functions = "netlify/functions"
 
+# Send visitors and search engines from the old Netlify address to the real domain.
+# Deploy previews (deploy-preview-N--uphar-app-v01.netlify.app) are not affected.
+[[redirects]]
+  from = "https://uphar-app-v01.netlify.app/*"
+  to = "https://upharshoppe.in/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

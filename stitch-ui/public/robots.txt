@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /checkout
 Disallow: /account
 
-Sitemap: https://uphar-app-v01.netlify.app/sitemap.xml
+Sitemap: https://upharshoppe.in/sitemap.xml
