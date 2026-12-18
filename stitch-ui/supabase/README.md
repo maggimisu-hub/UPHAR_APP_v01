@@ -1,17 +1,29 @@
 # Supabase Setup
 
-Run these files in Supabase SQL Editor in this exact order:
+Run these files in the Supabase SQL Editor in this exact order. Each file is applied by hand; nothing runs them automatically.
 
-1. `sql/01_base_schema.sql`
-2. `sql/02_extension_tables.sql`
-3. `sql/03_rls_policies.sql`
-4. `sql/04_rpc_checkout.sql`
-5. `sql/05_rpc_pay_at_store.sql`
-6. `sql/06_rpc_payment_confirmation.sql` (optional for future prepaid flow)
+| # | File | What it does | Notes |
+|---|------|--------------|-------|
+| 1 | `sql/01_base_schema.sql` | Core tables, `is_admin()` and helper functions, new-user trigger | Required |
+| 2 | `sql/02_extension_tables.sql` | Addresses, payments, collections | Required |
+| 3 | `sql/03_rls_policies.sql` | Row-level security policies | Required. Its customer insert policies on `orders` / `order_items` are replaced by file 16 |
+| 4 | `sql/04_rpc_checkout.sql` | `create_order_with_items()` checkout function | Required (replaced by 13–15) |
+| 5 | `sql/05_rpc_pay_at_store.sql` | Admin order actions: ready, cancelled, paid and delivered | Required |
+| 6 | `sql/06_rpc_payment_confirmation.sql` | `confirm_payment()` | Required (secured by file 12) |
+| 7 | `sql/07_seed_data.sql` | Development auth users, catalog and inventory | **Development only. Never apply to production.** |
+| 8 | `sql/08_hero_mobile_media.sql` | Mobile media columns on `hero_content` | Required |
+| 9 | `sql/09_product_mrp_pricing.sql` | `mrp_price` on products and variants | Required |
+| 10 | `sql/10_product_discount_percent.sql` | `discount_percent` on products and variants | Required |
+| 11 | `sql/11_voice_training_rules.sql` | `voice_training_rules` table for the voice assistant | Optional. Without it, Admin > Voice Training shows a setup notice |
+| 12 | `sql/12_secure_confirm_payment.sql` | Only admins can confirm payments; customers lose `EXECUTE` | **Security. Required** |
+| 13 | `sql/13_order_idempotency.sql` | `orders.idempotency_key`, unique per user; checkout returns the existing order on retry | Required |
+| 14 | `sql/14_inventory_concurrency.sql` | Row locking in checkout's stock check | Required |
+| 15 | `sql/15_order_address_reference.sql` | `orders.address_id` link used by order details | Required. **Not in git yet** (listed in `.gitignore`); get it from the maintainer |
+| 16 | `sql/16_lock_down_order_inserts.sql` | Customers can create orders only through `create_order_with_items()` | **Security. Required.** Aborts safely if the checkout function cannot bypass RLS |
 
-Notes:
+## Notes
 
-- Do not skip the order.
-- Create admin auth users after running `01` through `03`.
-- Assign admin role in `public.users` after the admin users sign up.
-- The frontend only needs the anon key. Do not put the service role key in the Vite app.
+- Do not skip or reorder files.
+- Create admin auth users after running `01` through `03`, then set `role = 'admin'` in `public.users` once they have signed up.
+- The frontend only needs the anon key. Never put the service role key in the Vite app or in any `VITE_` variable.
+- Production status (checked 2026-12-18): 12–16 are applied; 11 is not.
