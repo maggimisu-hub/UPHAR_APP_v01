@@ -8,6 +8,7 @@ import ProductPurchasePanel from "../../components/ProductPurchasePanel";
 import SectionTitle from "../../components/SectionTitle";
 import { useStore } from "../../context/StoreContext";
 import { getProductTypeCopy } from "../../lib/productTypeLabels";
+import { usePageMeta } from "../../lib/seo";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -24,6 +25,12 @@ export default function ProductDetail() {
         : [],
     [product, products],
   );
+
+  usePageMeta({
+    title: product?.name,
+    description: product?.description,
+    image: product?.images[0],
+  });
 
   if (!product) {
     return (
