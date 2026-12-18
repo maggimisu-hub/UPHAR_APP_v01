@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 /** Production origin used for canonical URLs, so previews never canonicalize to themselves. */
-export const SITE_URL = "https://uphar-app-v01.netlify.app";
+export const SITE_URL = "https://upharshoppe.in";
 
 const DEFAULT_TITLE = "Uphar Shop - The Signature of Style";
 const DEFAULT_DESCRIPTION =

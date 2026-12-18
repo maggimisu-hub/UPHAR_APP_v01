@@ -7,6 +7,8 @@ export function getAllowedOrigin(originHeader) {
 
   // Explicitly trusted production and development origins
   const trustedOrigins = new Set([
+    "https://upharshoppe.in",
+    "https://www.upharshoppe.in",
     "https://uphar-app-v01.netlify.app",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
