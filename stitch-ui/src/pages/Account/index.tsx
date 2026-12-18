@@ -499,9 +499,6 @@ export default function Account() {
             <Link to="/stylist" className="rounded-[20px] border border-primary/15 bg-background-light px-4 py-4 text-sm font-medium text-primary transition duration-300 hover:border-accent">
               Jewellery concierge
             </Link>
-            <Link to="/try-on" className="rounded-[20px] border border-primary/15 bg-background-light px-4 py-4 text-sm font-medium text-primary transition duration-300 hover:border-accent">
-              Virtual preview
-            </Link>
           </div>
           <div className="mt-8 flex flex-col gap-3 md:flex-row">
             <Button href="/shop" className="flex-1">

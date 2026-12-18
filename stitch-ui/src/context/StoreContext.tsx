@@ -25,11 +25,12 @@ import type { Address, CartItem, CheckoutFormValues, Order, Product, ProductType
 
 const STORAGE_KEY = "stitch-ui-store";
 
+// Orders are never persisted on the device: they contain the customer's name, phone and
+// address, and are always reloaded from Supabase for the signed-in user.
 type PersistedState = {
   cart: CartItem[];
   wishlist: string[];
   addresses: Address[];
-  orders: Order[];
 };
 
 type StoreContextValue = {
@@ -82,18 +83,25 @@ type StoreContextValue = {
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
 function loadState(): PersistedState {
+  const empty: PersistedState = { cart: [], wishlist: [], addresses: [] };
   if (typeof window === "undefined") {
-    return { cart: [], wishlist: [], addresses: [], orders: [] };
+    return empty;
   }
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return { cart: [], wishlist: [], addresses: [], orders: [] };
+      return empty;
     }
-    return JSON.parse(raw) as PersistedState;
+    // Older versions also stored `orders` here; it is ignored and dropped on the next save.
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    return {
+      cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+      wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
+      addresses: Array.isArray(parsed.addresses) ? parsed.addresses : [],
+    };
   } catch {
-    return { cart: [], wishlist: [], addresses: [], orders: [] };
+    return empty;
   }
 }
 
@@ -127,7 +135,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart(state.cart);
     setWishlist(state.wishlist);
     setAddresses(state.addresses);
-    setOrders(state.orders);
     setHydrated(true);
   }, []);
 
@@ -136,11 +143,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ cart, wishlist, addresses, orders }),
-    );
-  }, [addresses, cart, hydrated, orders, wishlist]);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart, wishlist, addresses }));
+    } catch {
+      // Storage can be full or blocked (private mode); the store still works in memory.
+    }
+  }, [addresses, cart, hydrated, wishlist]);
+
+  // Personal data of the previous user must not stay on a shared device after sign-out.
+  const clearPersonalData = useCallback(() => {
+    setOrders([]);
+    setAddresses([]);
+    pendingCheckoutRef.current = null;
+  }, []);
 
   useEffect(() => {
     let subscription: { unsubscribe: () => void } | null = null;
@@ -161,6 +176,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           } else {
             setUserId(null);
             setIsAdmin(false);
+            clearPersonalData();
           }
         });
         subscription = authSubscription.data.subscription;
@@ -350,6 +366,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await signOutCurrentUser();
     setUserId(null);
+    clearPersonalData();
   };
 
   const addToCart = (productId: string, size: string, quantity = 1) => {
