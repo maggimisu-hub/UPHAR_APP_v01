@@ -113,6 +113,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [lastAdjustmentMessage, setLastAdjustmentMessage] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const isPlacingOrderRef = useRef(false);
+  // Remembers the last unfinished checkout attempt so a retry (after a timeout,
+  // network error or second click) reuses the same idempotency key and address
+  // instead of creating a duplicate order. Cleared once an order succeeds.
+  const pendingCheckoutRef = useRef<{
+    fingerprint: string;
+    idempotencyKey: string;
+    addressId: string | null;
+  } | null>(null);
 
   useEffect(() => {
     const state = loadState();
@@ -430,12 +438,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     isPlacingOrderRef.current = true;
     try {
-      const idempotencyKey =
-        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+      // Same user + cart + contact details = same checkout attempt. Reuse its key so the
+      // server returns the already-created order instead of inserting a second one.
+      const fingerprint = JSON.stringify({
+        userId,
+        cart: [...cart]
+          .map((item) => [item.productId, item.size, item.quantity])
+          .sort((a, b) => String(a).localeCompare(String(b))),
+        shipping: shippingDetails,
+      });
 
-      const addressId = await orderService.createAddressForCheckout(userId, shippingDetails);
+      let pending = pendingCheckoutRef.current;
+      if (!pending || pending.fingerprint !== fingerprint) {
+        pending = {
+          fingerprint,
+          idempotencyKey:
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
+          addressId: null,
+        };
+        pendingCheckoutRef.current = pending;
+      }
+
+      const idempotencyKey = pending.idempotencyKey;
+      if (!pending.addressId) {
+        pending.addressId = await orderService.createAddressForCheckout(userId, shippingDetails);
+      }
+      const addressId = pending.addressId;
 
       const orderItems: Array<{ product_id: string; variant_id: string; quantity: number }> = cart.map(
         (item) => {
@@ -477,7 +507,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         createdAt: new Date().toISOString(),
       };
 
-      setOrders((current) => [order, ...current]);
+      pendingCheckoutRef.current = null;
+      setOrders((current) => [order, ...current.filter((entry) => entry.id !== order.id)]);
       setCart([]);
 
       return order;
