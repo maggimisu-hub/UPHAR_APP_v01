@@ -65,6 +65,8 @@ export type AdminProduct = {
   product_collection: string;
   is_returnable: boolean;
   return_policy_note: string | null;
+  /** Max quantity of this product (all variants) per order; null = limited only by stock. */
+  max_per_order: number | null;
   variants: AdminProductVariant[];
   media: AdminProductMedia[];
 };
@@ -86,6 +88,7 @@ export async function getAdminProducts(): Promise<AdminProduct[]> {
       product_collection,
       is_returnable,
       return_policy_note,
+      max_per_order,
       product_variants (
         id,
         name,
@@ -120,6 +123,7 @@ export async function getAdminProducts(): Promise<AdminProduct[]> {
     product_collection: product.product_collection,
     is_returnable: product.is_returnable,
     return_policy_note: product.return_policy_note,
+    max_per_order: typeof product.max_per_order === "number" ? product.max_per_order : null,
     variants: (product.product_variants ?? []).map((variant: any) => ({
       id: variant.id,
       name: variant.name,

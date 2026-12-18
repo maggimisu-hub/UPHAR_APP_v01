@@ -36,6 +36,7 @@ export default function AdminProducts() {
     product_collection: "none" as ProductCollection,
     is_returnable: true,
     return_policy_note: "",
+    max_per_order: "" as number | "",
     variants: [] as ProductFormVariant[],
     media: [] as { id?: string; image_url: string; is_video: boolean; display_order: number; file?: File }[],
   });
@@ -75,6 +76,7 @@ export default function AdminProducts() {
         product_collection: (product.product_collection || "none") as ProductCollection,
         is_returnable: product.is_returnable,
         return_policy_note: product.return_policy_note || "",
+        max_per_order: product.max_per_order ?? "",
         variants: product.variants.map((variant) => ({
           ...variant,
           mrp_price: variant.mrp_price ?? "",
@@ -97,6 +99,7 @@ export default function AdminProducts() {
         product_collection: "none" as ProductCollection,
         is_returnable: true,
         return_policy_note: "",
+        max_per_order: "",
         variants: [{ name: "", price: 0, mrp_price: "", discount_percent: "" }],
         media: [],
       });
@@ -327,6 +330,7 @@ export default function AdminProducts() {
         product_collection: formData.product_collection,
         is_returnable: formData.is_returnable,
         return_policy_note: formData.return_policy_note,
+        max_per_order: formData.max_per_order === "" ? null : formData.max_per_order,
       };
 
       if (editingProduct) {
@@ -379,6 +383,7 @@ export default function AdminProducts() {
         product_collection: product.product_collection,
         is_returnable: product.is_returnable,
         return_policy_note: product.return_policy_note,
+        max_per_order: product.max_per_order,
       };
       await adminProductService.updateAdminProduct(product.id, productPayload, product.variants, product.media || []);
       await loadProducts();
@@ -709,6 +714,26 @@ export default function AdminProducts() {
                       />
                     </div>
                   )}
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted mb-1">Max quantity per order (optional)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    placeholder="Empty = only limited by stock"
+                    value={formData.max_per_order}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const parsed = Math.floor(Number(value));
+                      setFormData({ ...formData, max_per_order: value === "" || !(parsed > 0) ? "" : parsed });
+                    }}
+                    className="w-full rounded-none border-b border-primary/20 bg-transparent px-0 pb-2 pt-1 text-sm text-primary focus:border-primary focus:outline-none focus:ring-0"
+                  />
+                  <p className="mt-1 text-[11px] text-muted">
+                    Counts all sizes/variants of this product together. Customers who need more can call the store.
+                  </p>
                 </div>
 
                 <div className="flex gap-6 pt-2">

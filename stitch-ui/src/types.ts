@@ -16,6 +16,8 @@ export type Product = {
   product_collection: ProductCollection;
   is_returnable: boolean;
   return_policy_note?: string;
+  /** Max quantity of this product (all sizes together) per order; null/undefined = only limited by stock. */
+  max_per_order?: number | null;
   sizes: string[];
   description: string;
   tag: string;
