@@ -117,6 +117,7 @@ export default function Navbar() {
 
           <Link
             to="/wishlist"
+            aria-label="Wishlist"
             className="relative flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[#B76E79] transition-colors duration-200 hover:text-white"
           >
             <Heart className="h-4 w-4 text-[#B76E79]" />
@@ -182,6 +183,7 @@ export default function Navbar() {
           </div>
           <Link
             to="/cart"
+            aria-label="Shopping bag"
             className="relative flex h-10 w-10 items-center justify-center rounded-md border border-white/10 bg-white/5 text-[#B76E79] transition-colors duration-200 hover:text-white"
           >
             <ShoppingBag className="h-4 w-4 text-[#B76E79]" />

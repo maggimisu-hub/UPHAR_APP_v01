@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+import { BUSINESS, telHref } from "../lib/business";
+
 const columns = [
   {
     title: "About",
@@ -26,12 +28,21 @@ const columns = [
       { label: "Shopping bag", to: "/cart" },
     ],
   },
+  {
+    title: "Help",
+    links: [
+      { label: "Contact & grievance", to: "/contact" },
+      { label: "Returns & refunds", to: "/returns" },
+      { label: "Privacy policy", to: "/privacy" },
+      { label: "Terms of use", to: "/terms" },
+    ],
+  },
 ];
 
 export default function Footer() {
   return (
     <footer className="mt-24 bg-primary text-ivory">
-      <div className="container-shell grid gap-10 py-16 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+      <div className="container-shell grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="max-w-sm">
           <p className="text-[11px] uppercase tracking-[0.35em] text-accent">Uphar</p>
           <h2 className="mt-4 font-display text-3xl">The Signature of Style</h2>
@@ -52,6 +63,22 @@ export default function Footer() {
             </div>
           </div>
         ))}
+      </div>
+      <div className="border-t border-ivory/10">
+        <div className="container-shell flex flex-col gap-2 py-6 text-xs leading-6 text-ivory/70 md:flex-row md:items-center md:justify-between">
+          <p>
+            {BUSINESS.legalName} · GSTIN {BUSINESS.gstin} · {BUSINESS.address}
+          </p>
+          <p>
+            <a href={telHref(BUSINESS.phone)} className="hover:text-accent">
+              {BUSINESS.phone}
+            </a>{" "}
+            ·{" "}
+            <a href={`mailto:${BUSINESS.email}`} className="hover:text-accent">
+              {BUSINESS.email}
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

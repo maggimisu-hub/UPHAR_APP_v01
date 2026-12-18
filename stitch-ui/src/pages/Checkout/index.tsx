@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import Button from "../../components/Button";
 import Input from "../../components/Input";
@@ -154,6 +154,11 @@ export default function Checkout() {
           <Button type="submit" className="w-full" disabled={isSubmitting || authLoading || productsLoading}>
             {isSubmitting ? "Placing order..." : "Place pickup order"}
           </Button>
+          <p className="text-center text-xs leading-6 text-muted">
+            By placing this order you agree to our <Link to="/terms" className="underline">Terms</Link>,{" "}
+            <Link to="/returns" className="underline">Returns &amp; Cancellations</Link> and{" "}
+            <Link to="/privacy" className="underline">Privacy Policy</Link>.
+          </p>
         </form>
 
         <aside className="rounded-[32px] border border-primary/15 bg-ivory p-6 sm:p-8">

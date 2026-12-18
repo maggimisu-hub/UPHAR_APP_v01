@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useParams } from "react-router-dom";
 
 import Button from "../../components/Button";
 import PriceDisplay from "../../components/PriceDisplay";
@@ -45,12 +45,30 @@ function getTakeawayStep(orderStatus: string, paymentStatus: string): number {
 
 export default function OrderDetails() {
   const { id } = useParams();
-  const { orders, getProductById, refreshOrders } = useStore();
+  const { orders, getProductById, refreshOrders, isUserAuthenticated, authLoading } = useStore();
 
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const order = orders.find((entry) => entry.id === id);
+
+  // Orders are no longer cached on the device, so on a direct visit or reload
+  // load them from the server once before deciding the order does not exist.
+  const [initialLoadDone, setInitialLoadDone] = useState(false);
+  useEffect(() => {
+    if (authLoading || !isUserAuthenticated || order || initialLoadDone) {
+      return;
+    }
+    let cancelled = false;
+    refreshOrders()
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setInitialLoadDone(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, isUserAuthenticated, order, initialLoadDone, refreshOrders]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -63,6 +81,23 @@ export default function OrderDetails() {
       setRefreshing(false);
     }
   };
+
+  // Order details contain personal data: only show them to the signed-in owner.
+  if (authLoading) {
+    return null;
+  }
+
+  if (!isUserAuthenticated) {
+    return <Navigate to="/account" replace />;
+  }
+
+  if (!order && !initialLoadDone) {
+    return (
+      <div className="container-shell py-24 text-center">
+        <p className="text-muted">Loading your order...</p>
+      </div>
+    );
+  }
 
   if (!order) {
     return (
