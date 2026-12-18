@@ -3,6 +3,7 @@ import ProductGrid from "../../components/ProductGrid";
 import SectionTitle from "../../components/SectionTitle";
 import { useStore } from "../../context/StoreContext";
 import { formatTaxonomy } from "../../lib/format";
+import { usePageMeta } from "../../lib/seo";
 
 export default function Shop() {
   const { collection, type } = useParams();
@@ -25,6 +26,8 @@ export default function Shop() {
     : type
     ? `Browse our wide selection of ${type}.`
     : "Browse the complete Uphar collection.";
+
+  usePageMeta({ title, description: subtitle });
 
   return (
     <section className="container-shell py-16 sm:py-20">
