@@ -45,6 +45,8 @@ export type StorefrontProduct = {
   product_collection: string;
   is_returnable: boolean;
   return_policy_note: string | null;
+  /** Max quantity of this product (all variants) per order; null = limited only by stock. */
+  maxPerOrder: number | null;
   media: Array<{
     url: string;
     isVideo: boolean;
@@ -77,6 +79,7 @@ export async function getAllProducts(): Promise<StorefrontProduct[]> {
       product_collection,
       is_returnable,
       return_policy_note,
+      max_per_order,
       product_images (
         image_url,
         is_video,
@@ -115,6 +118,7 @@ export async function getAllProducts(): Promise<StorefrontProduct[]> {
       product_collection: product.product_collection,
       is_returnable: product.is_returnable,
       return_policy_note: product.return_policy_note,
+      maxPerOrder: typeof product.max_per_order === "number" ? product.max_per_order : null,
       media: sortedMedia.map((m: any) => ({
         url: m.image_url,
         isVideo: m.is_video ?? false,

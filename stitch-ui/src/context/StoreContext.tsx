@@ -213,6 +213,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           product_collection: p.product_collection as ProductCollection,
           is_returnable: p.is_returnable,
           return_policy_note: p.return_policy_note || undefined,
+          max_per_order: p.maxPerOrder,
           sizes: p.variants.map((v) => v.name),
           description: p.description || "",
           tag: p.isFeatured ? "Featured" : p.isNew ? "New Arrival" : "Signature",
@@ -369,28 +370,56 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clearPersonalData();
   };
 
+  const showAdjustment = (message: string) => {
+    setLastAdjustmentMessage(message);
+    window.setTimeout(() => setLastAdjustmentMessage(null), 3000);
+  };
+
+  // Highest quantity allowed for one cart line: available stock of that size, and the
+  // product's per-order limit (shared by all its sizes). The server enforces both again.
+  const maxQuantityFor = (current: CartItem[], productId: string, size: string) => {
+    const product = products.find((p) => p.id === productId);
+    const stock = product?.variantStock?.[size] ?? 0;
+    const limit = product?.max_per_order ?? null;
+    if (!limit) return { max: stock, limitedBy: "stock" as const };
+    const otherSizes = current
+      .filter((item) => item.productId === productId && item.size !== size)
+      .reduce((sum, item) => sum + item.quantity, 0);
+    const remaining = Math.max(limit - otherSizes, 0);
+    return remaining < stock
+      ? { max: remaining, limitedBy: "limit" as const, limit }
+      : { max: stock, limitedBy: "stock" as const };
+  };
+
+  const limitMessage = (allowed: ReturnType<typeof maxQuantityFor>) =>
+    allowed.limitedBy === "limit"
+      ? `You can order at most ${allowed.limit} of this product per order.`
+      : "Quantity adjusted to available stock.";
+
   const addToCart = (productId: string, size: string, quantity = 1) => {
     setCart((current) => {
-      const product = products.find((p) => p.id === productId);
-      const stock = product?.variantStock?.[size] ?? 0;
-
+      const allowed = maxQuantityFor(current, productId, size);
       const existing = current.find(
         (item) => item.productId === productId && item.size === size,
       );
+      const wanted = (existing?.quantity ?? 0) + quantity;
+      const newQty = Math.min(wanted, allowed.max);
 
-      if (!existing) {
-        if (stock <= 0) return current;
-        const initialQty = Math.min(quantity, stock);
-        return [...current, { productId, size, quantity: initialQty }];
+      if (newQty < wanted && allowed.max > 0) {
+        showAdjustment(limitMessage(allowed));
       }
 
-      return current.map((item) => {
-        if (item.productId === productId && item.size === size) {
-          const newQty = Math.min(item.quantity + quantity, stock);
-          return { ...item, quantity: newQty };
+      if (!existing) {
+        if (newQty <= 0) {
+          if (allowed.limitedBy === "limit") showAdjustment(limitMessage(allowed));
+          return current;
         }
-        return item;
-      });
+        return [...current, { productId, size, quantity: newQty }];
+      }
+
+      return current.map((item) =>
+        item.productId === productId && item.size === size ? { ...item, quantity: Math.max(newQty, 1) } : item,
+      );
     });
   };
 
@@ -406,22 +435,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const product = products.find((p) => p.id === productId);
-    const stock = product?.variantStock?.[size] ?? 0;
-
-    setCart((current) =>
-      current.map((item) => {
+    setCart((current) => {
+      const allowed = maxQuantityFor(current, productId, size);
+      return current.map((item) => {
         if (item.productId === productId && item.size === size) {
-          if (quantity > stock) {
-            setLastAdjustmentMessage("Quantity adjusted to available stock.");
-            window.setTimeout(() => setLastAdjustmentMessage(null), 3000);
-            return { ...item, quantity: stock };
+          if (quantity > allowed.max) {
+            showAdjustment(limitMessage(allowed));
+            return { ...item, quantity: Math.max(allowed.max, 1) };
           }
           return { ...item, quantity };
         }
         return item;
-      }),
-    );
+      });
+    });
   };
 
   const toggleWishlist = (productId: string) => {

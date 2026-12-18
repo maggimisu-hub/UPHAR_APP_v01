@@ -78,6 +78,18 @@ export default function Checkout() {
       if (msg.includes("insufficient stock")) {
         return "Insufficient stock for one or more items. Please check quantity.";
       }
+      if (msg.includes("open order limit")) {
+        return "You already have the maximum number of open orders. Please collect or cancel an existing order first, or call the store.";
+      }
+      if (msg.includes("order limit exceeded")) {
+        const match = err.message.match(/at most (\d+) of "([^"]+)"/);
+        return match
+          ? `You can order at most ${match[1]} of "${match[2]}" in one order. Please reduce the quantity, or call the store for larger orders.`
+          : "One item is above the per-order limit. Please reduce the quantity.";
+      }
+      if (msg.includes("blocked users")) {
+        return "Your account cannot place orders right now. Please contact the store.";
+      }
     }
     return "We encountered an error processing your order. Please try again.";
   };
