@@ -18,7 +18,7 @@ Run these files in the Supabase SQL Editor in this exact order. Each file is app
 | 12 | `sql/12_secure_confirm_payment.sql` | Only admins can confirm payments; customers lose `EXECUTE` | **Security. Required** |
 | 13 | `sql/13_order_idempotency.sql` | `orders.idempotency_key`, unique per user; checkout returns the existing order on retry | Required |
 | 14 | `sql/14_inventory_concurrency.sql` | Row locking in checkout's stock check | Required |
-| 15 | `sql/15_order_address_reference.sql` | `orders.address_id` link used by order details | Required. **Not in git yet** (listed in `.gitignore`); get it from the maintainer |
+| 15 | `sql/15_order_address_reference.sql` | `orders.address_id` link used by order details | Required |
 | 16 | `sql/16_lock_down_order_inserts.sql` | Customers can create orders only through `create_order_with_items()` | **Security. Required.** Aborts safely if the checkout function cannot bypass RLS |
 
 ## Notes
