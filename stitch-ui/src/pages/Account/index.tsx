@@ -140,7 +140,7 @@ export default function Account() {
       setLoading(true);
       await sendEmailOtp(email.trim());
       setOtpSent(true);
-      setSuccess("OTP sent. Check your email and enter the code here.");
+      setSuccess("OTP sent. Enter the code from your email here. If you cannot see it, check your Spam or Junk folder.");
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Could not send OTP. Please try again.";
