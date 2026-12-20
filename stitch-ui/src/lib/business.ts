@@ -7,7 +7,7 @@ import { TAKEAWAY_STORE } from "./takeaway";
 export const BUSINESS = {
   legalName: "UPHAR SHOP",
   gstin: "20DKIPS2339F1ZB",
-  email: "upharshoppe@gmail.com",
+  email: "support@upharshoppe.in",
   grievanceOfficer: "Dipankar Sarkar",
   address: TAKEAWAY_STORE.address,
   phone: TAKEAWAY_STORE.phone,
@@ -15,7 +15,7 @@ export const BUSINESS = {
   hours: TAKEAWAY_STORE.pickupWindow,
   returnWindowDays: 3,
   unpaidOrderHoldDays: 3,
-  lastUpdated: "18 December 2026",
+  lastUpdated: "20 December 2026",
 } as const;
 
 /** Turns "+91 91685 77390" into "tel:+919168577390". */

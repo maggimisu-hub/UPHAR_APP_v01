@@ -21,10 +21,12 @@ Run these files in the Supabase SQL Editor in this exact order. Each file is app
 | 15 | `sql/15_order_address_reference.sql` | `orders.address_id` link used by order details | Required |
 | 16 | `sql/16_lock_down_order_inserts.sql` | Customers can create orders only through `create_order_with_items()` | **Security. Required.** Aborts safely if the checkout function cannot bypass RLS |
 | 17 | `sql/17_order_limits_and_stock_release.sql` | Per-product `max_per_order`, max 3 open orders per customer, pay-at-store only, cancel returns stock, unpaid orders auto-cancel after 3 days (hourly `pg_cron` job) | Required. Run the transaction, then the `pg_cron` block at the end |
+| 18 | `sql/18_remove_billing_staging_leftovers.sql` | Drops the empty billing-software staging tables and `auth_shop_id()` | Only needed where those tables exist; aborts if any has rows |
 
 ## Notes
 
 - Do not skip or reorder files.
 - Create admin auth users after running `01` through `03`, then set `role = 'admin'` in `public.users` once they have signed up.
+- Auth email template "Magic link or OTP" (Authentication > Emails): subject `Uphar Shop login code: {{ .Token }}`, body in `email-templates/magic-link-or-otp.html`. Keep it code-only; a supabase.co link in the body may hurt inbox delivery.
 - The frontend only needs the anon key. Never put the service role key in the Vite app or in any `VITE_` variable.
-- Production status (checked 2026-12-18): 12–16 are applied; 11 is not; 17 pending owner approval.
+- Production status (2026-12-18): 12–18 are applied; 11 is not.
