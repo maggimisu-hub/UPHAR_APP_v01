@@ -102,3 +102,30 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     role: userData?.role ?? null,
   };
 }
+
+/** Emails a password reset code (the "Reset password" template must show {{ .Token }}). */
+export async function sendPasswordResetCode(email: string) {
+  const redirectTo =
+    typeof window !== "undefined" ? `${window.location.origin}/account` : undefined;
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) throw error;
+}
+
+/** Checks the emailed code, which signs the user in, then sets the new password. */
+export async function resetPasswordWithCode(email: string, token: string, newPassword: string) {
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: "recovery",
+  });
+  if (verifyError) throw verifyError;
+
+  const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+  if (updateError) throw updateError;
+}
+
+export async function getSignedInEmail(): Promise<string | null> {
+  const { data } = await supabase.auth.getUser();
+  return data.user?.email ?? null;
+}
