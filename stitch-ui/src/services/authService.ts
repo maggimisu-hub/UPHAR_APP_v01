@@ -61,7 +61,14 @@ export async function signInWithGoogle() {
 }
 
 export async function signUpWithEmail(email: string, password: string) {
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const redirectTo =
+    typeof window !== "undefined" ? `${window.location.origin}/account` : undefined;
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: redirectTo },
+  });
   if (error) throw error;
   return data;
 }

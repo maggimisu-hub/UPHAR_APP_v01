@@ -113,7 +113,9 @@ export default function Account() {
       if (result.session) {
         setSuccess("Account created successfully. You are now signed in.");
       } else {
-        setSuccess("Account created. Please sign in to continue.");
+        setSuccess(
+          "Account created. We have sent a confirmation link to your email. Open it to activate your account, then sign in. If you cannot see it, check your Spam or Junk folder."
+        );
         setAuthMode("signin");
         setLoginMethod("password");
         setPassword("");
