@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { KeyRound, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 
 import Button from "../../components/Button";
 import Input from "../../components/Input";
+import PasswordCodeForm, { takePasswordNotice } from "../../components/PasswordCodeForm";
 import { useStore } from "../../context/StoreContext";
 import { formatDate, formatPrice } from "../../lib/format";
 import { getTakeawayNextAction, getTakeawayStatusLabel } from "../../lib/takeaway";
@@ -36,6 +37,14 @@ export default function Account() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [passwordNotice, setPasswordNotice] = useState<ReturnType<typeof takePasswordNotice>>(null);
+
+  // A password reset from the signed-out page ends here, already signed in.
+  useEffect(() => {
+    if (isUserAuthenticated) setPasswordNotice(takePasswordNotice());
+  }, [isUserAuthenticated]);
 
   const [refreshingOrders, setRefreshingOrders] = useState(false);
   const [ordersError, setOrdersError] = useState<string | null>(null);
@@ -228,16 +237,10 @@ export default function Account() {
             {authMode === "forgot" ? (
               <div className="mt-7 space-y-5">
                 <div className="rounded-[16px] border border-primary/10 bg-primary/5 p-4 text-sm leading-6 text-primary">
-                  <p>Password reset is still handled by support for now.</p>
-                  <p className="mt-1">Use Email OTP if you need password-free access.</p>
+                  <p className="font-semibold">Forgot your password?</p>
+                  <p className="mt-1">Enter your email. We will send you a code to set a new password.</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => switchMode("signin")}
-                  className="text-sm font-medium text-accent transition-colors duration-200 hover:text-primary"
-                >
-                  Back to sign in
-                </button>
+                <PasswordCodeForm mode="forgot" onCancel={() => switchMode("signin")} />
               </div>
             ) : (
               <div className="mt-7 space-y-5">
@@ -509,6 +512,41 @@ export default function Account() {
             <Button variant="secondary" className="flex-1" onClick={handleSignOut}>
               Sign out
             </Button>
+          </div>
+
+          {passwordNotice && (
+            <div
+              className={`mt-6 rounded-[16px] border px-4 py-3 text-sm ${
+                passwordNotice.kind === "success"
+                  ? "border-accent/15 bg-accent/5 text-accent"
+                  : "border-primary/10 bg-primary/5 text-primary"
+              }`}
+            >
+              {passwordNotice.text}
+            </div>
+          )}
+
+          <div className="mt-8 border-t border-primary/15 pt-6">
+            {showChangePassword ? (
+              <>
+                <p className="text-[11px] uppercase tracking-[0.3em] text-muted">Change password</p>
+                <div className="mt-4">
+                  <PasswordCodeForm mode="change" onCancel={() => setShowChangePassword(false)} />
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setPasswordNotice(null);
+                  setShowChangePassword(true);
+                }}
+                className="flex items-center gap-2 text-sm font-medium text-accent transition-colors duration-200 hover:text-primary"
+              >
+                <LockKeyhole size={15} />
+                Change password
+              </button>
+            )}
           </div>
         </div>
 

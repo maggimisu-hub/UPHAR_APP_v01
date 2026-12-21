@@ -28,5 +28,6 @@ Run these files in the Supabase SQL Editor in this exact order. Each file is app
 - Do not skip or reorder files.
 - Create admin auth users after running `01` through `03`, then set `role = 'admin'` in `public.users` once they have signed up.
 - Auth email template "Magic link or OTP" (Authentication > Emails): subject `Uphar Shop login code: {{ .Token }}`, body in `email-templates/magic-link-or-otp.html`. Keep it code-only; a supabase.co link in the body may hurt inbox delivery.
+- Auth email template "Reset password": subject `Uphar Shop password reset code: {{ .Token }}`, body in `email-templates/reset-password.html`. The site's Forgot password and Change password forms need the code; do not switch it back to a link.
 - The frontend only needs the anon key. Never put the service role key in the Vite app or in any `VITE_` variable.
 - Production status (2026-12-18): 12–18 are applied; 11 is not.
